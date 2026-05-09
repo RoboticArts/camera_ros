@@ -83,8 +83,6 @@ echo "== Moving tarball to vendor =="
 mkdir -p "$VENDOR_DIR"
 
 mv "$BUILD_DIR/$TARBALL" "$VENDOR_DIR/"
-cp "$VENDOR_DIR/$TARBALL" "$VENDOR_DIR/rpi-libcamera-arm64.tar.gz"
 
 echo "== Done =="
 echo "$VENDOR_DIR/$TARBALL"
-echo "$VENDOR_DIR/rpi-libcamera-arm64.tar.gz"
