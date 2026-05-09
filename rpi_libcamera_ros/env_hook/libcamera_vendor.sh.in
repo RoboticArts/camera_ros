@@ -1,0 +1,11 @@
+export LIBCAMERA_VENDOR_ROOT="@CMAKE_INSTALL_PREFIX@/opt/rpi-libcamera"
+
+export PATH="$LIBCAMERA_VENDOR_ROOT/bin:$PATH"
+
+export LD_LIBRARY_PATH="$LIBCAMERA_VENDOR_ROOT/lib/aarch64-linux-gnu:$LIBCAMERA_VENDOR_ROOT/lib:$LD_LIBRARY_PATH"
+
+export PKG_CONFIG_PATH="$LIBCAMERA_VENDOR_ROOT/lib/aarch64-linux-gnu/pkgconfig:$LIBCAMERA_VENDOR_ROOT/lib/pkgconfig:$PKG_CONFIG_PATH"
+
+export LIBCAMERA_IPA_MODULE_PATH="$LIBCAMERA_VENDOR_ROOT/lib/aarch64-linux-gnu/libcamera/ipa"
+
+export LIBCAMERA_RPI_TUNING_FILE="$LIBCAMERA_VENDOR_ROOT/share/libcamera/ipa/rpi/vc4/ov5647.json"
