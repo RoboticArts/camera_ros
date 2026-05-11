@@ -16,7 +16,9 @@ Tested on:
 Compile and build libcamera for raspberry pi:
 
 ```bash
-./build.sh
+cd camera_ros/rpi_libcamera_ros/
+rm -rf vendor/rpi-libcamera-*.tar.gz build
+./build
 ```
 
 It creates a tarball in `vendor` folder

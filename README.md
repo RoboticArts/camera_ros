@@ -12,7 +12,7 @@ This repository solves that by providing:
 - Script to generate/update the `raspberrypi/libcamera` vendor tarball
 - Automatic detection of Raspberry Pi ARM64 environments inside `camera_ros`
 
-See each README.md for more information:
+See each [rpi_libcamera_ros/README.md](rpi_libcamera_ros/README.md) and [camera_ros/README.md](camera_ros/README.md) for more information:
 
 ```bash
 camera_ros/
@@ -35,7 +35,15 @@ cd ~/camera_ws/src
 git clone https://github.com/RoboticArts/camera_ros.git
 ```
 
-2. Install dependencies and build
+2. (Optional) Build your own `raspberrypi/libcamera` bundle if you need a newer version than the provided tarball in `rpi_libcamera_ros/vendor` folder.
+
+```
+cd camera_ros/rpi_libcamera_ros/
+rm -rf vendor/rpi-libcamera-*.tar.gz build
+./build
+```
+
+3. Install dependencies and build
 
 ```
 cd ~/camera_ws
@@ -44,7 +52,7 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-3. Launch the camera node
+4. Launch the camera node
 
 ```
 ros2 launch camera_ros camera.launch.py
