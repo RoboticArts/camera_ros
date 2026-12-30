@@ -2,10 +2,10 @@
 #include "clamp.hpp"
 #include "cv_to_pv.hpp"
 #include "pv_to_cv.hpp"
+#include "span.hpp"
 #include "type_extent.hpp"
 #include "types.hpp"
 #include <cstddef>
-#include <libcamera/base/span.h>
 #include <libcamera/control_ids.h>
 #include <libcamera/controls.h>
 #include <rcl_interfaces/msg/floating_point_range.hpp>
@@ -107,7 +107,7 @@ ParameterHandler::declare(const libcamera::ControlInfoMap &controls)
     }
 
     const bool ctrl_scalar = (extent == 0);
-    const bool ctrl_dynamic = (extent == libcamera::dynamic_extent);
+    const bool ctrl_dynamic = (extent == cdynamic_extent);
     const bool ctrl_fixed = !(ctrl_scalar || ctrl_dynamic);
 
     if (ctrl_fixed && !cv_def.isArray() && !cv_def.isNone()) {
@@ -229,6 +229,33 @@ ParameterHandler::move_control_values(libcamera::ControlList &controls)
   control_values.clear();
 }
 
+bool
+ParameterHandler::sync_control_values(const libcamera::ControlList &controls)
+{
+  if (controls.empty())
+    return true;
+
+  // set ROS parameters to synchronise control values to internal parameter store
+
+  std::vector<rclcpp::Parameter> parameters_list;
+  for (const auto &[id, value] : controls) {
+    const std::string &name = libcamera::controls::controls.at(id)->name();
+    if (camera_controls.count(name)) {
+      parameters_list.push_back({name, cv_to_pv(value)});
+    }
+  }
+
+  const rcl_interfaces::msg::SetParametersResult param_set_result =
+    node->set_parameters_atomically(parameters_list);
+
+  // clear control values that have been set by the callbacks
+  control_values_lock.lock();
+  control_values.clear();
+  control_values_lock.unlock();
+
+  return param_set_result.successful;
+}
+
 void
 ParameterHandler::redeclare()
 {
@@ -246,6 +273,13 @@ ParameterHandler::redeclare()
 void
 ParameterHandler::PreSetResolve(std::vector<rclcpp::Parameter> &parameters)
 {
+  // If an empty parameter list is set, only the "pre_set_parameters" callback
+  // will be called. This invalidates assumptions about how the order of parameter
+  // callbacks (pre_set -> on_set -> post_set) manipulate the internal state.
+  // Skip the "pre_set_parameters" callback when no parameters are provided.
+  if (parameters.empty())
+    return;
+
   parameter_conflict_handler.restore(parameters);
 }
 
@@ -367,9 +401,8 @@ ParameterHandler::validate_new_parameters(const std::vector<rclcpp::Parameter> &
     // check array dimension
     const std::size_t extent = get_extent(id);
     if (value.isArray() &&
-        (extent != libcamera::dynamic_extent) &&
-        (value.numElements() != extent))
-    {
+        (extent != cdynamic_extent) &&
+        (value.numElements() != extent)) {
       msgs_valid_check.push_back(
         parameter.get_name() + ": array dimensions mismatch, expected " +
         std::to_string(extent) + ", got " + std::to_string(value.numElements()));
