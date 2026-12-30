@@ -13,12 +13,18 @@ Tested on:
 
 ## 1. Script installation
 
-Compile and build libcamera for raspberry pi:
+Compile and build libcamera for raspberry pi for the latest commit hash:
 
 ```bash
 cd camera_ros/rpi_libcamera_ros/
 rm -rf vendor/rpi-libcamera-*.tar.gz build
 ./build
+```
+
+You can optionally specify a tag, commit hash or branch:
+
+```bash
+./build.sh <tag|commit|branch>
 ```
 
 It creates a tarball in `vendor` folder

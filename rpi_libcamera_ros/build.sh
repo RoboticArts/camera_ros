@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
+LIBCAMERA_REF="${1:-}"
 BUILD_DIR="$PWD/build"
 VENDOR_DIR="$PWD/vendor"
 PREFIX="/opt/rpi-libcamera"
@@ -49,6 +50,10 @@ if [ ! -d libcamera ]; then
 fi
 
 cd libcamera
+
+if [ -n "$LIBCAMERA_REF" ]; then
+  git checkout "$LIBCAMERA_REF"
+fi
 
 LIBCAMERA_COMMIT="$(git rev-parse --short HEAD)"
 echo "== Building libcamera commit: $LIBCAMERA_COMMIT =="
